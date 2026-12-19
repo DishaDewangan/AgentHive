@@ -1,94 +1,66 @@
 # AgentHive 🚀
 
-### Production-Ready Multi-Agent AI Platform
+### Multi-Agent AI Workspace
 
-AgentHive is a **production-ready multi-agent AI platform** built with the **MERN stack, LangGraph, LangChain, RAG, Qdrant, Redis, Docker, and AWS**.
+AgentHive is a full-stack AI workspace built with **React, Node.js, Express, and MongoDB**. It uses **LangGraph and LangChain** to route requests to specialized AI workflows for chat, coding, search, document generation, image generation and analysis, and PDF question answering.
 
-The platform follows a **microservices architecture** to orchestrate specialized AI agents for coding, document analysis, vision, presentations, and intelligent search.
+The application is organized as a frontend, an API gateway, and backend services for authentication, chat, agent processing, and billing. Redis supports sessions and short-lived chat memory; Qdrant is used for PDF retrieval.
 
 ---
 
 ## ✨ Features
 
-* 🤖 **Multi-Agent AI System**
-* 🧠 **LangGraph-based Agent Orchestration**
-* 🔗 **LangChain Integration**
-* 📚 **Retrieval-Augmented Generation (RAG)**
-* 🔍 **Qdrant Vector Database**
-* ⚡ **Redis-based Session Management & AI Memory**
-* 💬 **Streaming AI Responses**
-* 💻 **Coding Agent**
-* 📄 **PDF / Document Agent**
-* 👁️ **Vision Agent**
-* 📊 **PPT Generation Agent**
-* 🔎 **Search Agent**
-* 🔐 **JWT Authentication**
-* 🏗️ **Microservices Architecture**
-* 🐳 **Docker Containerization**
-* ☁️ **AWS Deployment**
-* 🚀 **GitHub Actions CI/CD**
+* 🤖 **LangGraph-routed AI workflows**
+* 💬 **General chat and saved conversation history**
+* 💻 **Coding help and generated web-project artifacts**
+* 🔎 **Tavily web search**
+* 📄 **PDF and PowerPoint generation**
+* 🖼️ **Image generation and uploaded-image analysis**
+* 📚 **Question answering over uploaded PDFs with Qdrant**
+* 🔐 **Firebase Google sign-in with Redis-backed sessions**
+* 💳 **Usage credits and Razorpay payments**
+* 🐳 **Dockerfiles for backend services**
+* ☁️ **GitHub Actions deployment workflow for AWS**
 
 ---
 
 ## 🏗️ Architecture
 
-AgentHive follows a **microservices architecture** with separate services for authentication, chat, agent orchestration, and API management.
+The frontend sends requests through the API gateway. The gateway routes them to the authentication, chat, agent, or billing service. Protected requests use a Redis session; the agent service runs LangGraph workflows and connects to the required AI and external services.
 
 ```text
-                         ┌─────────────────────┐
-                         │      Frontend       │
-                         │   React + Redux     │
-                         └──────────┬──────────┘
-                                    │
-                                    ▼
-                         ┌─────────────────────┐
-                         │    API Gateway      │
-                         └──────────┬──────────┘
-                                    │
-              ┌─────────────────────┼─────────────────────┐
-              │                     │                     │
-              ▼                     ▼                     ▼
-      ┌────────────────┐    ┌────────────────┐    ┌────────────────┐
-      │  Auth Service  │    │  Chat Service  │    │ Agent Service  │
-      └────────────────┘    └───────┬────────┘    └───────┬────────┘
-                                    │                     │
-                                    │                     ▼
-                                    │             ┌──────────────────┐
-                                    │             │    LangGraph     │
-                                    │             │ Agent Orchestrator│
-                                    │             └────────┬─────────┘
-                                    │                      │
-                                    │          ┌───────────┼───────────┐
-                                    │          │           │           │
-                                    │          ▼           ▼           ▼
-                                    │       Coding        PDF       Vision
-                                    │       Agent         Agent      Agent
-                                    │
-                                    ▼
-                             ┌───────────────┐
-                             │     Redis     │
-                             │ Memory/Session│
-                             └───────────────┘
+Browser (React)
+      │
+      ▼
+API Gateway
+      ├── Auth Service ───── Firebase Admin, MongoDB, Redis
+      ├── Chat Service ───── MongoDB
+      ├── Agent Service ──── LangGraph workflows
+      │                         ├── Model providers
+      │                         ├── Tavily
+      │                         ├── Qdrant
+      │                         └── AWS S3
+      └── Billing Service ── Razorpay, Auth Service
 
-                         ┌─────────────────────┐
-                         │       Qdrant        │
-                         │    Vector Database  │
-                         └─────────────────────┘
+Redis is shared for sessions and short-lived chat memory.
 ```
 
 ---
 
 ## 🤖 AI Agents
 
-AgentHive provides multiple specialized AI agents that are orchestrated through **LangGraph**.
+AgentHive routes requests through **LangGraph** to the appropriate workflow.
 
-| Agent                | Description                                             |
-| -------------------- | ------------------------------------------------------- |
-| 💻 **Coding Agent**  | Generates, explains, and assists with programming tasks |
-| 📄 **PDF Agent**     | Answers questions from uploaded documents using RAG     |
-| 👁️ **Vision Agent** | Analyzes and understands image-based inputs             |
-| 📊 **PPT Agent**     | Assists with presentation generation                    |
-| 🔎 **Search Agent**  | Performs intelligent information retrieval              |
+| Agent | Description |
+|---|---|
+| 💬 **Chat Agent** | General conversation and responses to search results |
+| 💻 **Coding Agent** | Generates web-project files for code-generation requests; also explains, reviews, debugs, optimizes, converts, and documents code |
+| 🔎 **Search Agent** | Searches the web with Tavily; its results are passed to the chat workflow |
+| 📄 **PDF Agent** | Generates a downloadable PDF from a topic |
+| 📚 **PDF RAG Agent** | Answers questions using relevant passages from an uploaded PDF |
+| 📊 **PPT Agent** | Generates a PowerPoint presentation |
+| 🖼️ **Vision Agent** | Generates an image from a prompt and stores it in S3 |
+| 👁️ **Image Analyzer** | Analyzes an uploaded image |
 
 ---
 
@@ -98,68 +70,65 @@ AgentHive provides multiple specialized AI agents that are orchestrated through 
 User Request
      │
      ▼
+ Frontend
+     │
+     ▼
  API Gateway
      │
      ▼
- Chat Service
+ Agent Service
      │
-     ▼
- LangGraph Orchestrator
-     │
+      ▼
+ LangGraph Router
+      │
      ├──────────────┐
-     │              │
      ▼              ▼
-Specialized      Tool Calling
-Agent              │
-     │              │
-     └───────┬──────┘
+Specialized      Search Agent
+Agent                 │
+     │                ▼
+     │            Chat Agent
+     └───────┬────────┘
              ▼
-        LLM Response
+       Agent response
              │
              ▼
-      Streaming Response
-             │
-             ▼
-           User
+       Frontend display
 ```
 
-LangGraph coordinates the agents and routes tasks to the appropriate specialized workflow.
+The router selects a workflow based on the selected agent and, when a file is uploaded, its type. Search results are passed to the chat workflow before the response is returned. Responses are request/response based; the application does not implement streaming responses.
 
 ---
 
 ## 📚 RAG Pipeline
 
-AgentHive implements **Retrieval-Augmented Generation (RAG)** for document-grounded question answering.
+The PDF RAG workflow implements **Retrieval-Augmented Generation (RAG)** for question answering over an uploaded PDF.
 
 ```text
-PDF / Document
+Uploaded PDF
       │
       ▼
-Document Processing
+Text extraction
       │
       ▼
-Text Chunking
+Text splitting
       │
       ▼
-Embeddings
+Embeddings and Qdrant storage
       │
       ▼
-Qdrant Vector Database
+Similarity search for relevant passages
       │
       ▼
-Similarity Search
-      │
-      ▼
-Relevant Context
+Passages added as model context
       │
       ▼
 LLM
       │
       ▼
-Grounded Response
+Answer based on the uploaded PDF
 ```
 
-The RAG pipeline allows the AI to retrieve relevant information from uploaded documents before generating a response.
+The agent extracts and splits PDF text, stores embeddings in Qdrant, retrieves relevant passages for the user's question, and asks the model to answer using that context.
 
 ---
 
@@ -167,27 +136,26 @@ The RAG pipeline allows the AI to retrieve relevant information from uploaded do
 
 ### Frontend
 
-* React.js
+* React.js with Vite
 * Redux Toolkit
 * Tailwind CSS
 * Axios
+* Firebase Authentication
 
 ### Backend
 
 * Node.js
 * Express.js
 * REST APIs
-* JWT Authentication
 * Microservices
+* Mongoose
 
 ### AI & GenAI
 
 * LangGraph
 * LangChain
-* OpenRouter
-* Large Language Models (LLMs)
-* Multi-Agent Systems
-* AI Tool Calling
+* Groq, Google Gemini, and OpenRouter models
+* Tavily web search
 * Retrieval-Augmented Generation (RAG)
 
 ### Databases & Storage
@@ -195,14 +163,14 @@ The RAG pipeline allows the AI to retrieve relevant information from uploaded do
 * MongoDB
 * Qdrant
 * Redis
+* AWS S3 for generated files
 
 ### DevOps & Cloud
 
 * Docker
-* GitHub Actions
-* AWS ECS
-* AWS S3
-* AWS CloudFront
+* GitHub Actions deployment workflow
+* AWS ECR and ECS for backend services
+* AWS S3 and CloudFront for the frontend
 
 ---
 
@@ -210,53 +178,38 @@ The RAG pipeline allows the AI to retrieve relevant information from uploaded do
 
 ```text
 AgentHive/
-│
+├── .github/
+│   └── workflows/
+│       └── deploy.yml
+├── backend/
+│   ├── gateway/                 # API gateway and Dockerfile
+│   ├── services/
+│   │   ├── auth/                # Each service has a Dockerfile
+│   │   ├── chat/
+│   │   ├── agent/
+│   │   └── billing/
+│   ├── shared/redis/
+│   ├── docker-compose.yml
+│   └── package.json
 ├── frontend/
-│   └── React application
-│
-├── gateway-service/
-│   └── API Gateway
-│
-├── auth-service/
-│   └── Authentication & Authorization
-│
-├── chat-service/
-│   └── Chat & Streaming functionality
-│
-├── agent-service/
-│   ├── Coding Agent
-│   ├── PDF Agent
-│   ├── Vision Agent
-│   ├── PPT Agent
-│   ├── Search Agent
-│   └── LangGraph workflows
-│
-├── shared/
-│   ├── Redis utilities
-│   ├── Qdrant utilities
-│   └── Common utilities
-│
-├── docker-compose.yml
-│
-└── .github/
-    └── workflows/
-        └── CI/CD pipelines
+│   └── React application (Vite)
+├── PROJECT_DOCUMENTATION.md
+└── README.md
 ```
 
 ---
 
 ## 🔐 Authentication
 
-AgentHive uses **JWT-based authentication** to secure user access and backend services.
+AgentHive uses **Firebase Authentication** for Google sign-in. The auth service verifies Firebase ID tokens with Firebase Admin, creates or finds the user in MongoDB, and stores a seven-day session in Redis. The session ID is sent to the browser in an HTTP-only cookie; the API gateway checks the session on protected routes.
 
-The authentication layer supports:
+The authentication flow includes:
 
-* User registration
-* User login
-* JWT token generation
-* Protected routes
-* Authentication middleware
-* Role-based access control
+* Google sign-in through Firebase
+* Firebase ID-token verification by the auth service
+* User lookup or creation in MongoDB
+* Redis-backed session creation and logout
+* Gateway middleware for protected routes
 
 ---
 
@@ -264,36 +217,32 @@ The authentication layer supports:
 
 Redis is used for fast and temporary data operations, including:
 
-* Session management
-* AI conversation memory
-* Caching
-* Temporary data storage
-* Fast data access
+* Seven-day browser sessions
+* Short-lived chat memory
+* Agent rate limits
 
 ---
 
 ## 🔍 Qdrant
 
-**Qdrant** serves as the vector database for the RAG pipeline.
+**Qdrant** stores embeddings used by the PDF question-answering workflow.
 
 It handles:
 
-* Document embeddings
-* Vector storage
-* Semantic similarity search
-* Relevant document retrieval
-* Context retrieval for LLM responses
+* Vector storage for uploaded PDF text chunks
+* Similarity search for passages relevant to a question
+* Retrieval of those passages as context for the model
 
 ---
 
 ## 🐳 Docker
 
-AgentHive uses **Docker** to containerize its services and maintain consistent development and deployment environments.
+Each backend service has its own Dockerfile. The only Docker Compose service is Redis for local development; Compose does not start the complete application.
 
-Run the application using:
+Start Redis from the repository root using:
 
 ```bash
-docker compose up --build
+docker compose -f backend/docker-compose.yml up -d
 ```
 
 ---
@@ -302,13 +251,13 @@ docker compose up --build
 
 AgentHive is designed for deployment on AWS.
 
-| Component        | AWS Service       |
-| ---------------- | ----------------- |
-| Backend Services | Amazon ECS        |
-| Static Frontend  | Amazon S3         |
-| Content Delivery | Amazon CloudFront |
-| Containers       | Docker            |
-| CI/CD            | GitHub Actions    |
+| Component | AWS service |
+|---|---|
+| Backend container images | Amazon ECR |
+| Backend services | Amazon ECS |
+| Frontend build | Uploaded to Amazon S3 |
+| Frontend delivery | Amazon CloudFront |
+| Automation | GitHub Actions |
 
 ---
 
@@ -322,84 +271,64 @@ git clone https://github.com/DishaDewangan/AgentHive.git
 cd AgentHive
 ```
 
-### 2. Install Dependencies
+### 2. Configure Services
 
-Frontend:
+The application requires MongoDB, Redis, Firebase Authentication, and the provider credentials for the features you enable. The auth service also needs its Firebase Admin service-account file. Configure each service's `.env` values and the frontend's `VITE_` variables as described in [PROJECT_DOCUMENTATION.md](./PROJECT_DOCUMENTATION.md).
+
+> **Important:** Never commit `.env` files, service-account files, API keys, or cloud credentials to GitHub.
+
+### 3. Start Redis
+
+```bash
+docker compose -f backend/docker-compose.yml up -d
+```
+
+### 4. Install and Run Backend Services
+
+Install dependencies and run each component in its own terminal:
+
+| Component | Directory |
+|---|---|
+| API gateway | `backend/gateway` |
+| Authentication | `backend/services/auth` |
+| Chat | `backend/services/chat` |
+| Agent | `backend/services/agent` |
+| Billing | `backend/services/billing` |
+
+From each directory, run:
+
+```bash
+npm install
+npm run dev
+```
+
+### 5. Start the Frontend
 
 ```bash
 cd frontend
 npm install
-```
-
-Backend services:
-
-```bash
-cd ../gateway-service
-npm install
-
-cd ../auth-service
-npm install
-
-cd ../chat-service
-npm install
-
-cd ../agent-service
-npm install
-```
-
-### 3. Configure Environment Variables
-
-Create the required `.env` files for each service.
-
-Example:
-
-```env
-MONGODB_URI=
-JWT_SECRET=
-
-REDIS_URL=
-
-QDRANT_URL=
-QDRANT_API_KEY=
-
-OPENROUTER_API_KEY=
-
-AWS_ACCESS_KEY_ID=
-AWS_SECRET_ACCESS_KEY=
-AWS_REGION=
-AWS_S3_BUCKET=
-```
-
-> **Important:** Never commit `.env` files, API keys, AWS credentials, or other secrets to GitHub.
-
-### 4. Run with Docker
-
-```bash
-docker compose up --build
+npm run dev
 ```
 
 ---
 
 ## 🔄 CI/CD Pipeline
 
-AgentHive uses **GitHub Actions** for continuous integration and deployment.
+The workflow in `.github/workflows/deploy.yml` runs on pushes to `main`. It builds and pushes backend images to ECR, updates ECS services, builds the frontend, syncs it to S3, and invalidates CloudFront. The workflow does not define a test stage.
 
 ```text
-Git Push
+Push to main
    │
    ▼
 GitHub Actions
    │
-   ├── Build
-   ├── Test
-   ├── Docker Build
-   └── Deploy
-          │
-          ▼
-         AWS
+   ├── Build and push backend images to ECR
+   ├── Update backend services in ECS
+   ├── Build frontend
+   └── Sync frontend to S3 and invalidate CloudFront
 ```
 
-This enables automated and repeatable deployment workflows.
+Deployment requires the AWS credentials and resource identifiers configured as GitHub Actions secrets.
 
 ---
 
@@ -412,35 +341,33 @@ AgentHive demonstrates practical implementation of:
 * Multi-Agent AI Systems
 * Agent Orchestration
 * LangGraph Workflows
-* RAG Architecture
-* Vector Search
-* LLM Tool Calling
-* AI Memory
+* PDF Retrieval-Augmented Generation
+* Vector Search with Qdrant
+* AI model integrations
 * Redis Session Management
 * RESTful APIs
-* JWT Authentication
+* Firebase Authentication
 * Docker Containerization
-* CI/CD
-* AWS Cloud Deployment
+* AWS deployment automation
 
 ---
 
 ## 📌 Project Highlights
 
-| Area             | Implementation       |
-| ---------------- | -------------------- |
-| Architecture     | Microservices        |
-| AI Agents        | 5 Specialized Agents |
-| Orchestration    | LangGraph            |
-| LLM Framework    | LangChain            |
-| RAG              | Qdrant               |
-| Memory           | Redis                |
-| Backend          | Node.js + Express    |
-| Frontend         | React.js             |
-| Authentication   | JWT                  |
-| Containerization | Docker               |
-| Cloud            | AWS                  |
-| CI/CD            | GitHub Actions       |
+| Area | Implementation |
+|---|---|
+| Architecture | API gateway and backend services |
+| Agent workflows | Chat, coding, search, PDF, PDF RAG, PPT, vision, image analysis |
+| Orchestration | LangGraph |
+| LLM framework | LangChain |
+| Models | Groq, Google Gemini, OpenRouter |
+| PDF retrieval | Qdrant |
+| Sessions and memory | Redis |
+| Application data | MongoDB |
+| Authentication | Firebase Authentication and Redis sessions |
+| Backend deployment | Docker, ECR, ECS |
+| Frontend deployment | S3 and CloudFront |
+| Deployment automation | GitHub Actions |
 
 ---
 
